@@ -1,0 +1,38 @@
+{% if total_pages > 1 %}
+<nav class="flex items-center justify-between border-t border-gray-200 bg-white px-4 py-3 sm:px-6" aria-label="Pagination">
+    <div class="hidden sm:block">
+        <p class="text-sm text-gray-700">
+            Showing
+            <span class="font-medium">{{ ((page - 1) * 20) + 1 }}</span>
+            to
+            <span class="font-medium">{{ min(page * 20, total_items) }}</span>
+            of
+            <span class="font-medium">{{ total_items }}</span>
+            results
+        </p>
+    </div>
+    <div class="flex flex-1 justify-between sm:justify-end">
+        {% if page > 1 %}
+        <a href="?page={{ page - 1 }}{% if search %}&search={{ search }}{% endif %}{% if is_active is not none %}&is_active={{ is_active }}{% endif %}"
+           class="relative inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus-visible:outline-offset-0">
+            Previous
+        </a>
+        {% else %}
+        <span class="relative inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-400 ring-1 ring-inset ring-gray-300">
+            Previous
+        </span>
+        {% endif %}
+
+        {% if page < total_pages %}
+        <a href="?page={{ page + 1 }}{% if search %}&search={{ search }}{% endif %}{% if is_active is not none %}&is_active={{ is_active }}{% endif %}"
+           class="relative ml-3 inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus-visible:outline-offset-0">
+            Next
+        </a>
+        {% else %}
+        <span class="relative ml-3 inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-400 ring-1 ring-inset ring-gray-300">
+            Next
+        </span>
+        {% endif %}
+    </div>
+</nav>
+{% endif %}

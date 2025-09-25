@@ -1,0 +1,170 @@
+{% extends "layouts/admin.html" %}
+
+{% block page_actions %}
+<div class="mt-4 flex md:ml-4 md:mt-0">
+    <a href="/admin/users/create"
+       class="ml-3 inline-flex items-center rounded-md bg-admin-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-admin-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-admin-600">
+        <svg class="-ml-0.5 mr-1.5 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+        </svg>
+        Novo Usuário
+    </a>
+</div>
+{% endblock %}
+
+{% block page_content %}
+<!-- Filters -->
+<div class="bg-white shadow rounded-lg mb-6">
+    <div class="px-4 py-5 sm:p-6">
+        <form method="GET" class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div>
+                <label for="search" class="block text-sm font-medium leading-6 text-gray-900">Buscar</label>
+                <input type="text" name="search" id="search" value="{{ search or '' }}"
+                       placeholder="Nome, email..."
+                       class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-admin-600 sm:text-sm sm:leading-6">
+            </div>
+
+            <div>
+                <label for="is_active" class="block text-sm font-medium leading-6 text-gray-900">Status</label>
+                <select name="is_active" id="is_active"
+                        class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-admin-600 sm:text-sm sm:leading-6">
+                    <option value="">Todos</option>
+                    <option value="true" {% if is_active == true %}selected{% endif %}>Ativo</option>
+                    <option value="false" {% if is_active == false %}selected{% endif %}>Inativo</option>
+                </select>
+            </div>
+
+            <div class="flex items-end">
+                <button type="submit"
+                        class="w-full rounded-md bg-admin-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-admin-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-admin-600">
+                    Filtrar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Users Table -->
+<div class="bg-white shadow rounded-lg">
+    <div class="px-4 py-5 sm:p-6">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-300">
+                <thead>
+                    <tr>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Usuário
+                        </th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Email
+                        </th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Status
+                        </th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Criado em
+                        </th>
+                        <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Ações
+                        </th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for user in users %}
+                    <tr>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="flex items-center">
+                                <div class="h-10 w-10 flex-shrink-0">
+                                    <div class="h-10 w-10 rounded-full bg-admin-600 flex items-center justify-center">
+                                        <span class="text-sm font-medium text-white">
+                                            {{ user.first_name[0] if user.first_name else user.email[0]|upper }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="ml-4">
+                                    <div class="text-sm font-medium text-gray-900">{{ user.full_name }}</div>
+                                    {% if user.is_superuser %}
+                                    <div class="text-sm text-gray-500">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                                            Admin
+                                        </span>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ user.email }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            {% if user.is_active %}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                    Ativo
+                                </span>
+                            {% else %}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                    Inativo
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {{ user.created_at.strftime('%d/%m/%Y') }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            <div class="flex items-center justify-end space-x-2">
+                                <a href="/admin/users/{{ user.id }}/edit"
+                                   class="text-admin-600 hover:text-admin-900">Editar</a>
+
+                                {% if user.is_active %}
+                                <form method="POST" action="/admin/users/{{ user.id }}/deactivate" class="inline">
+                                    <button type="submit" class="text-yellow-600 hover:text-yellow-900"
+                                            onclick="return confirm('Desativar usuário?')">
+                                        Desativar
+                                    </button>
+                                </form>
+                                {% else %}
+                                <form method="POST" action="/admin/users/{{ user.id }}/activate" class="inline">
+                                    <button type="submit" class="text-green-600 hover:text-green-900">
+                                        Ativar
+                                    </button>
+                                </form>
+                                {% endif %}
+
+                                <form method="POST" action="/admin/users/{{ user.id }}/delete" class="inline">
+                                    <button type="submit" class="text-red-600 hover:text-red-900"
+                                            onclick="return confirm('Tem certeza que deseja deletar este usuário?')">
+                                        Deletar
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            {% if not users %}
+            <div class="text-center py-12">
+                <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                </svg>
+                <h3 class="mt-2 text-sm font-medium text-gray-900">Nenhum usuário encontrado</h3>
+                <p class="mt-1 text-sm text-gray-500">Comece criando um novo usuário.</p>
+                <div class="mt-6">
+                    <a href="/admin/users/create"
+                       class="inline-flex items-center rounded-md bg-admin-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-admin-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-admin-600">
+                        <svg class="-ml-0.5 mr-1.5 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                        </svg>
+                        Novo Usuário
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if users %}
+        {% set total_items = total_users %}
+        {% include "components/pagination.html" %}
+    {% endif %}
+</div>
+{% endblock %}

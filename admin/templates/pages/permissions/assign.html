@@ -1,0 +1,190 @@
+{% extends "layouts/admin.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block page_content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex justify-between items-center">
+        <div>
+            <h1 class="text-2xl font-semibold text-gray-900">{{ title }}</h1>
+            <p class="mt-1 text-sm text-gray-600">Atribua roles aos usuários do sistema</p>
+        </div>
+        <div>
+            <a href="/admin/permissions"
+               class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                Voltar
+            </a>
+        </div>
+    </div>
+
+    <!-- Form -->
+    <div class="bg-white shadow rounded-lg">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h2 class="text-lg font-medium text-gray-900">Atribuir Roles</h2>
+        </div>
+        <form method="post" class="p-6 space-y-6">
+            {% if error %}
+            <div class="bg-red-50 border border-red-200 rounded-md p-4">
+                <div class="flex">
+                    <div class="ml-3">
+                        <h3 class="text-sm font-medium text-red-800">Erro</h3>
+                        <div class="mt-2 text-sm text-red-700">
+                            {{ error }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if success %}
+            <div class="bg-green-50 border border-green-200 rounded-md p-4">
+                <div class="flex">
+                    <div class="ml-3">
+                        <h3 class="text-sm font-medium text-green-800">Sucesso</h3>
+                        <div class="mt-2 text-sm text-green-700">
+                            Roles atribuídas com sucesso!
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Seleção de Usuário -->
+            <div>
+                <label for="user_id" class="block text-sm font-medium text-gray-700">Usuário *</label>
+                <select name="user_id"
+                        id="user_id"
+                        required
+                        class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                    <option value="">Selecione um usuário</option>
+                    {% for user in users %}
+                    <option value="{{ user.id }}">
+                        {{ user.full_name }} ({{ user.email }})
+                        {% if user.is_superuser %} - Admin{% endif %}
+                    </option>
+                    {% endfor %}
+                </select>
+                <p class="mt-2 text-sm text-gray-500">Escolha o usuário que receberá as roles</p>
+            </div>
+
+            <!-- Seleção de Roles -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-3">Roles Disponíveis</label>
+                <div class="border border-gray-300 rounded-md p-4 space-y-3 max-h-60 overflow-y-auto">
+                    {% for role in roles %}
+                    <div class="flex items-center">
+                        <input type="checkbox"
+                               name="role_ids"
+                               value="{{ role.id }}"
+                               id="role_{{ role.id }}"
+                               class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                        <label for="role_{{ role.id }}" class="ml-3 block text-sm text-gray-900">
+                            <div class="font-medium">{{ role.name }}</div>
+                            {% if role.description %}
+                            <div class="text-gray-500 text-xs">{{ role.description }}</div>
+                            {% endif %}
+                            <div class="text-gray-400 text-xs">
+                                {{ role.permissions|length }} permissão(ões)
+                                {% if not role.is_active %} • Inativa{% endif %}
+                            </div>
+                        </label>
+                    </div>
+                    {% endfor %}
+                </div>
+                <p class="mt-2 text-sm text-gray-500">
+                    Selecione as roles que deseja atribuir ao usuário.
+                    <strong>Nota:</strong> Isso substituirá todas as roles atuais do usuário.
+                </p>
+            </div>
+
+            <!-- Botões -->
+            <div class="flex justify-end space-x-3">
+                <a href="/admin/permissions"
+                   class="bg-gray-300 hover:bg-gray-400 text-gray-700 px-4 py-2 rounded-lg font-medium transition-colors">
+                    Cancelar
+                </a>
+                <button type="submit"
+                        class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                    Atribuir Roles
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Usuários e suas Roles Atuais -->
+    <div class="bg-white shadow rounded-lg">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h2 class="text-lg font-medium text-gray-900">Usuários e Roles Atuais</h2>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Usuário</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Roles Atuais</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for user in users %}
+                    <tr>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="flex items-center">
+                                <div class="h-8 w-8 flex-shrink-0">
+                                    <div class="h-8 w-8 rounded-full bg-blue-600 flex items-center justify-center">
+                                        <span class="text-xs font-medium text-white">
+                                            {{ user.first_name[0] if user.first_name else user.email[0]|upper }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="ml-4">
+                                    <div class="text-sm font-medium text-gray-900">{{ user.full_name or user.email }}</div>
+                                    {% if user.is_superuser %}
+                                    <div class="text-sm text-gray-500">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                                            Admin
+                                        </span>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm text-gray-900">{{ user.email }}</div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="flex flex-wrap gap-1">
+                                {% if user.user_roles %}
+                                    {% for user_role in user.user_roles %}
+                                        {% if user_role.is_active %}
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                            {{ user_role.role.name }}
+                                        </span>
+                                        {% endif %}
+                                    {% endfor %}
+                                {% else %}
+                                <span class="text-sm text-gray-500">Nenhuma role atribuída</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            {% if user.is_active %}
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                Ativo
+                            </span>
+                            {% else %}
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                Inativo
+                            </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
